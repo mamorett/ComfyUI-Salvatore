@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-02
+
+- Added "Salvatore Qwen 2.1 Empty Latent" and "Salvatore Krea 2 Empty Latent" (with both 2MP and 1MP aspect ratio presets, 2MP at the top) nodes for aspect-ratio-preset empty latent generation.
+
 ## 2026-10-29
 
 - Added "FastVideo Generate" node (`fastvideo_comfyui/`) — Thin HTTP client for FastVideo's OpenAI-compatible video generation contract (`/v1/models`, `/v1/videos`, `/v1/videos/{job_id}`, `/v1/videos/{job_id}/content`).

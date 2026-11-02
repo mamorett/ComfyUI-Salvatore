@@ -49,6 +49,8 @@ Nodes are organized into the following categories:
 - **Salvatore Empty Latent by Pixels** - Create empty latent by aspect ratio and megapixels total.
 - **Salvatore SDXL Quick Empty Latent** - Quick SDXL latent with preset resolutions.
 - **Salvatore SDXL Resolution Multiplier** - Multiply existing resolution by a factor.
+- **Salvatore Qwen 2.1 Empty Latent** - Create empty latent for Qwen 2.1 with preset aspect ratio/resolution couples.
+- **Salvatore Krea 2 Empty Latent** - Create empty latent for Krea 2 with 2MP and 1MP preset aspect ratios (2MP presets prioritized at the top).
 
 ### Salvatore Nodes/image
 
