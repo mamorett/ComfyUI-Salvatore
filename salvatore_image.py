@@ -63,7 +63,6 @@ class SalvatoreReadPrompt:
             }
     
     CATEGORY = "Salvatore Nodes/image"
-    OUTPUT_NODE = True
 
     RETURN_TYPES = ("IMAGE", "STRING", "STRING", "INT", "INT", "FLOAT", "INT", "INT", "STRING")
     RETURN_NAMES = ("image", "positive", "negative", "seed", "steps", "cfg", "width", "height", "positive_magic")
@@ -183,38 +182,7 @@ class SalvatoreReadPrompt:
                 if verbose == "true":
                     print(f"Error extracting workflow prompts: {e}")
 
-        # Parse type/subfolder/filename for the UI preview from the original image input
-        image_name = image_input if isinstance(image_input, str) else ""
-        image_type = "input"
-        if image_name.endswith(" [output]"):
-            image_type = "output"
-            image_name = image_name[:-9]
-        elif image_name.endswith(" [input]"):
-            image_type = "input"
-            image_name = image_name[:-8]
-        elif image_name.endswith(" [temp]"):
-            image_type = "temp"
-            image_name = image_name[:-7]
-
-        image_name = image_name.replace("\\", "/")
-        subfolder = ""
-        if "/" in image_name:
-            parts = image_name.rsplit("/", 1)
-            subfolder = parts[0]
-            image_name = parts[1]
-
-        ui_images = (
-            [{"filename": image_name, "subfolder": subfolder, "type": image_type}]
-            if image_name
-            else []
-        )
-
-        return {
-            "ui": {
-                "images": ui_images
-            },
-            "result": (image_tensor, positive, negative, seed, steps, cfg, width, height, positive_magic)
-        }
+        return (image_tensor, positive, negative, seed, steps, cfg, width, height, positive_magic)
 
     def extract_positive_from_workflow(self, workflow_data, processed_nodes):
         """Extract positive prompts from workflow nodes."""
