@@ -55,6 +55,7 @@ class SalvatoreReadPrompt:
     def INPUT_TYPES(s):
         input_dir = folder_paths.get_input_directory()
         files = [f for f in os.listdir(input_dir) if os.path.isfile(os.path.join(input_dir, f))]
+        files = folder_paths.filter_files_content_types(files, ["image"])
         return {"required": {
                     "verbose": (["true", "false"],),
                     "image": (sorted(files), {"image_upload": True}),
@@ -69,13 +70,14 @@ class SalvatoreReadPrompt:
     FUNCTION = "get_image_data"
 
     def get_image_data(self, image, verbose):
-        image_path = folder_paths.get_annotated_filepath(image)
+        image_input = image
+        image_path = folder_paths.get_annotated_filepath(image_input)
         with open(image_path, 'rb') as file:
             img = Image.open(file)
             extension = image_path.split('.')[-1]
-            image = img.convert("RGB")
-            image = np.array(image).astype(np.float32) / 255.0
-            image = torch.from_numpy(image)[None,]
+            image_tensor = img.convert("RGB")
+            image_tensor = np.array(image_tensor).astype(np.float32) / 255.0
+            image_tensor = torch.from_numpy(image_tensor)[None,]
 
         parameters = ""
         comfy = False
@@ -181,19 +183,37 @@ class SalvatoreReadPrompt:
                 if verbose == "true":
                     print(f"Error extracting workflow prompts: {e}")
 
-        # Parse subfolder/filename for the UI preview
-        image_name = image if isinstance(image, str) else ""
+        # Parse type/subfolder/filename for the UI preview from the original image input
+        image_name = image_input if isinstance(image_input, str) else ""
+        image_type = "input"
+        if image_name.endswith(" [output]"):
+            image_type = "output"
+            image_name = image_name[:-9]
+        elif image_name.endswith(" [input]"):
+            image_type = "input"
+            image_name = image_name[:-8]
+        elif image_name.endswith(" [temp]"):
+            image_type = "temp"
+            image_name = image_name[:-7]
+
+        image_name = image_name.replace("\\", "/")
         subfolder = ""
         if "/" in image_name:
             parts = image_name.rsplit("/", 1)
             subfolder = parts[0]
             image_name = parts[1]
 
+        ui_images = (
+            [{"filename": image_name, "subfolder": subfolder, "type": image_type}]
+            if image_name
+            else []
+        )
+
         return {
             "ui": {
-                "images": [{"filename": image_name, "subfolder": subfolder, "type": "input"}]
+                "images": ui_images
             },
-            "result": (image, positive, negative, seed, steps, cfg, width, height, positive_magic)
+            "result": (image_tensor, positive, negative, seed, steps, cfg, width, height, positive_magic)
         }
 
     def extract_positive_from_workflow(self, workflow_data, processed_nodes):
